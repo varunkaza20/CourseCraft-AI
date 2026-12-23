@@ -1,8 +1,6 @@
-import Groq from "groq-sdk";
-import config from "../config/env.js";
+import { complete } from "./llm.js";
 import { buildSemesterPlan } from "../utils/creditPlan.js";
 
-const groq = new Groq({ apiKey: config.groqApiKey });
 
 // ─────────────────────────────────────────────
 // STEP 2: Ask Groq ONLY for names and metadata
@@ -61,8 +59,7 @@ ${slotLines}
     .slice(0, 3);
 
   const response = await callWithRetry(() =>
-    groq.chat.completions.create({
-      model            : "llama-3.3-70b-versatile",
+    complete("curriculum", {
       temperature      : 0.4,
       max_tokens       : 8000,
       response_format  : { type: "json_object" },
@@ -281,8 +278,7 @@ ${slotLines}
 // ─────────────────────────────────────────────
 export const generateCourseSyllabus = async (courseData, customInstructions = "") => {
   const response = await callWithRetry(() =>
-    groq.chat.completions.create({
-      model           : "llama-3.3-70b-versatile",
+    complete("course-syllabus", {
       temperature     : 0.4,
       max_tokens      : 6000,
       response_format : { type: "json_object" },
@@ -373,8 +369,7 @@ export const generateCourseSyllabus = async (courseData, customInstructions = ""
 
 export const generateCourseOutcomes = async (syllabusText, customInstructions = "") => {
   const response = await callWithRetry(() =>
-    groq.chat.completions.create({
-      model           : "llama-3.3-70b-versatile",
+    complete("course-outcomes", {
       temperature     : 0.2,
       max_tokens      : 3000,
       response_format : { type: "json_object" },
@@ -463,8 +458,7 @@ export const generateCourseOutcomes = async (syllabusText, customInstructions = 
 
 export const generateCOPOMatrix = async (courseOutcomes, programOutcomes, customInstructions = "") => {
   const response = await callWithRetry(() =>
-    groq.chat.completions.create({
-      model           : "llama-3.3-70b-versatile",
+    complete("co-po-matrix", {
       temperature     : 0.1,
       max_tokens      : 3000,
       response_format : { type: "json_object" },
@@ -557,8 +551,7 @@ ABSOLUTE RULES:
 
 export const generateWeeklyProgram = async (programData) => {
   const response = await callWithRetry(() =>
-    groq.chat.completions.create({
-      model: "llama-3.3-70b-versatile",
+    complete("weekly-program", {
       temperature: 0.5,
       max_tokens: 8000,
       response_format: { type: "json_object" },
@@ -689,7 +682,7 @@ export const generateWeeklyProgram = async (programData) => {
    ` : `
    FINAL WEEK RULES:
    - Last week must be review, consolidation, and next steps.
-   - No capstone content.I am gay
+   - No capstone content.
    - capstoneProject must be null in the response.
    `}
 
@@ -936,8 +929,7 @@ export const chatWithContext = async (chatData) => {
   const contextSummary = buildContextSummary(chatData.contextType, chatData.contextData)
 
   const response = await callWithRetry(() =>
-    groq.chat.completions.create({
-      model       : "llama-3.3-70b-versatile",
+    complete("chatbot", {
       temperature : 0.5,
       max_tokens  : 1024,
       messages: [

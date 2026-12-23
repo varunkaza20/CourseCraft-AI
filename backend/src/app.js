@@ -9,18 +9,17 @@ import programRoutes from "./routes/program.routes.js"
 import chatbotRoutes from "./routes/chatbot.routes.js"
 import errorMiddleware  from "./middleware/error.middleware.js"
 import config        from "./config/env.js"
+import { metricsMiddleware, metricsHandler } from "./metrics.js"
 
 const app = express()
 
 app.use(helmet())
 
-app.use(cors({
-  origin: (origin, callback) => {
-    callback(null, true);
-  },
-  credentials: true
-}))
+// Only the listed frontends may call the API (comma-separated)
+app.use(cors({ origin: config.frontendUrl.split(","), credentials: true }))
 app.use(express.json())
+app.use(metricsMiddleware)
+app.get("/metrics", metricsHandler)
 
 app.get("/api/health", (req, res) =>
   res.json({ status: "ok", timestamp: new Date().toISOString() })

@@ -30,3 +30,4 @@ dist-ssr
 backend/.env
 frontend/.env
 server/.env
+!.env.example
